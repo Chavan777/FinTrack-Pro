@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FinTrack Pro — Personal Finance Tracker</title>
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+    <!-- External Stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ============================================================
+     PAGE LOADER
+============================================================ -->
+    <div id="page-loader">
+      <div class="loader-logo">Fin<span>Track</span> Pro</div>
+      <div class="dots-loader"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- ============================================================
+     AUTH WRAPPER
+============================================================ -->
+    <div id="auth-wrapper" class="hidden">
+      <div class="auth-card">
+        <!-- Logo -->
+        <div class="auth-logo">
+          <div class="logo-icon"><i class="fas fa-chart-line"></i></div>
+          <h1>FinTrack Pro</h1>
+          <p>Smart personal finance management</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <div
+            class="auth-tab active"
+            id="tab-login"
+            onclick="switchAuthTab('login')"
+          >
+            Sign In
+          </div>
+          <div
+            class="auth-tab"
+            id="tab-register"
+            onclick="switchAuthTab('register')"
+          >
+            Create Account
+          </div>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div class="auth-form active" id="form-login">
+          <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope input-icon"></i>
+              <input
+                type="email"
+                id="login-email"
+                class="auth-input"
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+            </div>
+            <div class="field-error" id="login-email-err">
+              Please enter a valid email.
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock input-icon"></i>
+              <input
+                type="password"
+                id="login-password"
+                class="auth-input"
+                placeholder="••••••••"
+                autocomplete="current-password"
+              />
+              <i
+                class="fas fa-eye toggle-pw"
+                id="toggle-login-pw"
+                onclick="togglePassword('login-password', 'toggle-login-pw')"
+              ></i>
+            </div>
+            <div class="field-error" id="login-pw-err">
+              Password is required.
+            </div>
+          </div>
+          <div class="auth-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="remember-me" /> Remember me
+            </label>
+            <span class="forgot-link" onclick="showForgot()"
+              >Forgot password?</span
+            >
+          </div>
+          <button class="btn-primary" id="btn-login" onclick="login()">
+            <span class="btn-text"
+              ><i class="fas fa-sign-in-alt"></i> Sign In</span
+            >
+            <span class="btn-loader"><div class="spinner"></div></span>
+          </button>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div class="auth-form" id="form-register">
+          <div class="form-group">
+            <label>Full Name</label>
+            <div class="input-wrap">
+              <i class="fas fa-user input-icon"></i>
+              <input
+                type="text"
+                id="reg-name"
+                class="auth-input"
+                placeholder="John Doe"
+                autocomplete="name"
+              />
+            </div>
+            <div class="field-error" id="reg-name-err">Name is required.</div>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope input-icon"></i>
+              <input
+                type="email"
+                id="reg-email"
+                class="auth-input"
+                placeholder="you@example.com"
+                autocomplete="email"
+              />
+            </div>
+            <div class="field-error" id="reg-email-err">
+              Enter a valid email.
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock input-icon"></i>
+              <input
+                type="password"
+                id="reg-password"
+                class="auth-input"
+                placeholder="Min 6 characters"
+                oninput="checkPasswordStrength(this.value)"
+                autocomplete="new-password"
+              />
+              <i
+                class="fas fa-eye toggle-pw"
+                id="toggle-reg-pw"
+                onclick="togglePassword('reg-password', 'toggle-reg-pw')"
+              ></i>
+            </div>
+            <div class="pw-strength" id="pw-strength-wrap">
+              <div class="pw-strength-bar">
+                <div class="pw-strength-fill" id="pw-fill"></div>
+              </div>
+              <span class="pw-strength-label" id="pw-label"
+                >Enter a password</span
+              >
+            </div>
+            <div class="field-error" id="reg-pw-err">
+              Password must be at least 6 characters.
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <div class="input-wrap">
+              <i class="fas fa-lock input-icon"></i>
+              <input
+                type="password"
+                id="reg-confirm"
+                class="auth-input"
+                placeholder="Repeat password"
+                autocomplete="new-password"
+              />
+              <i
+                class="fas fa-eye toggle-pw"
+                id="toggle-reg-cf"
+                onclick="togglePassword('reg-confirm', 'toggle-reg-cf')"
+              ></i>
+            </div>
+            <div class="field-error" id="reg-cf-err">
+              Passwords do not match.
+            </div>
+          </div>
+          <button class="btn-primary" id="btn-register" onclick="register()">
+            <span class="btn-text"
+              ><i class="fas fa-user-plus"></i> Create Account</span
+            >
+            <span class="btn-loader"><div class="spinner"></div></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- FORGOT PASSWORD MODAL -->
+      <div id="forgot-modal">
+        <div class="fm-card">
+          <i
+            class="fas fa-key"
+            style="font-size: 2rem; color: #818cf8; margin-bottom: 12px"
+          ></i>
+          <h3>Reset Password</h3>
+          <p>
+            Enter your email and we'll show your registered account details
+            (demo only).
+          </p>
+          <input
+            type="email"
+            id="forgot-email"
+            class="auth-input"
+            placeholder="you@example.com"
+          />
+          <div
+            class="field-error show"
+            id="forgot-msg"
+            style="color: #4ade80; display: none"
+          ></div>
+          <button
+            class="btn-primary"
+            style="margin-top: 12px"
+            onclick="processForgot()"
+          >
+            <i class="fas fa-paper-plane"></i> Send Reset Link
+          </button>
+          <br />
+          <span
+            class="forgot-link"
+            style="display: inline-block; margin-top: 12px"
+            onclick="closeForgot()"
+            >← Back to login</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+     APP WRAPPER (Dashboard)
+============================================================ -->
+    <div id="app-wrapper" class="hidden">
+      <!-- SIDEBAR -->
+      <aside id="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon"><i class="fas fa-chart-line"></i></div>
+          <div>
+            <div class="brand-name">FinTrack Pro</div>
+            <div class="brand-tagline">Finance made simple</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Main</div>
+          <div
+            class="nav-item active"
+            id="nav-dashboard"
+            onclick="navigate('dashboard')"
+          >
+            <i class="fas fa-home nav-icon"></i> Dashboard
+          </div>
+          <div
+            class="nav-item"
+            id="nav-transactions"
+            onclick="navigate('transactions')"
+          >
+            <i class="fas fa-exchange-alt nav-icon"></i> Transactions
+            <span class="nav-badge" id="txn-badge">0</span>
+          </div>
+
+          <div class="nav-section-label" style="margin-top: 8px">Manage</div>
+          <div
+            class="nav-item"
+            id="nav-settings"
+            onclick="navigate('settings')"
+          >
+            <i class="fas fa-cog nav-icon"></i> Settings
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-user" onclick="logout()">
+            <div class="user-avatar" id="sidebar-avatar">U</div>
+            <div>
+              <div class="user-name-small" id="sidebar-username">User</div>
+              <div class="user-role">Click to Logout</div>
+            </div>
+            <i
+              class="fas fa-sign-out-alt"
+              style="
+                color: var(--sidebar-text);
+                opacity: 0.5;
+                margin-left: auto;
+                font-size: 0.8rem;
+              "
+            ></i>
+          </div>
+        </div>
+      </aside>
+      <div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+      <!-- MAIN CONTENT -->
+      <div id="main-content">
+        <!-- TOPBAR -->
+        <header id="topbar">
+          <div class="topbar-left">
+            <div id="hamburger" onclick="toggleSidebar()">
+              <i class="fas fa-bars"></i>
+            </div>
+            <div class="topbar-greeting">
+              Welcome back, <strong id="topbar-username">User</strong> 👋
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="topbar-date" id="topbar-date"></div>
+            <div
+              class="topbar-btn"
+              onclick="toggleTheme()"
+              title="Toggle dark mode"
+            >
+              <i class="fas fa-moon" id="theme-icon"></i>
+            </div>
+            <div
+              class="topbar-btn"
+              onclick="navigate('settings')"
+              title="Settings"
+            >
+              <i class="fas fa-cog"></i>
+            </div>
+            <div class="topbar-btn" onclick="logout()" title="Logout">
+              <i class="fas fa-sign-out-alt"></i>
+            </div>
+          </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="page-content">
+          <!-- ==================== DASHBOARD ==================== -->
+          <section class="page-section active" id="section-dashboard">
+            <div class="page-title">Dashboard</div>
+            <div class="page-subtitle" id="dash-subtitle">
+              Your financial overview at a glance.
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="cards-grid">
+              <div class="summary-card card-balance">
+                <div class="card-header">
+                  <span class="card-label">Current Balance</span>
+                  <div class="card-icon-wrap">
+                    <i class="fas fa-wallet"></i>
+                  </div>
+                </div>
+                <div class="card-value counter" id="card-balance">$0.00</div>
+                <div class="card-change" id="card-balance-change"></div>
+              </div>
+              <div class="summary-card card-income">
+                <div class="card-header">
+                  <span class="card-label">Total Income</span>
+                  <div class="card-icon-wrap">
+                    <i class="fas fa-arrow-trend-up"></i>
+                  </div>
+                </div>
+                <div class="card-value counter" id="card-income">$0.00</div>
+                <div class="card-change up">
+                  <i class="fas fa-arrow-up"></i> All time
+                </div>
+              </div>
+              <div class="summary-card card-expense">
+                <div class="card-header">
+                  <span class="card-label">Total Expenses</span>
+                  <div class="card-icon-wrap">
+                    <i class="fas fa-arrow-trend-down"></i>
+                  </div>
+                </div>
+                <div class="card-value counter" id="card-expense">$0.00</div>
+                <div class="card-change down">
+                  <i class="fas fa-arrow-down"></i> All time
+                </div>
+              </div>
+              <div class="summary-card card-savings">
+                <div class="card-header">
+                  <span class="card-label">Net Savings</span>
+                  <div class="card-icon-wrap">
+                    <i class="fas fa-piggy-bank"></i>
+                  </div>
+                </div>
+                <div class="card-value counter" id="card-savings">$0.00</div>
+                <div class="card-change" id="card-savings-change"></div>
+              </div>
+            </div>
+
+            <!-- Monthly Mini Cards -->
+            <div class="mini-cards">
+              <div class="mini-card">
+                <div class="mini-icon income">
+                  <i class="fas fa-calendar-check"></i>
+                </div>
+                <div>
+                  <div class="mini-label">Monthly Income</div>
+                  <div class="mini-value" id="monthly-income">$0.00</div>
+                </div>
+              </div>
+              <div class="mini-card">
+                <div class="mini-icon expense">
+                  <i class="fas fa-calendar-xmark"></i>
+                </div>
+                <div>
+                  <div class="mini-label">Monthly Expense</div>
+                  <div class="mini-value" id="monthly-expense">$0.00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+              <div class="chart-card">
+                <div class="chart-card-title">
+                  <i class="fas fa-chart-bar"></i> Income vs Expenses (Last 6
+                  Months)
+                </div>
+                <div class="chart-wrapper">
+                  <canvas id="barChart"></canvas>
+                </div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-title">
+                  <i class="fas fa-chart-pie"></i> Spending by Category
+                </div>
+                <div class="chart-wrapper">
+                  <canvas id="pieChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="stats-row">
+              <div class="stat-card">
+                <div class="stat-label">Transactions</div>
+                <div class="stat-value" id="stat-txn-count">0</div>
+                <div class="stat-sub">Total records</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Largest Income</div>
+                <div class="stat-value" id="stat-max-income">$0.00</div>
+                <div class="stat-sub">Single transaction</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Largest Expense</div>
+                <div class="stat-value" id="stat-max-expense">$0.00</div>
+                <div class="stat-sub">Single transaction</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TRANSACTIONS ==================== -->
+          <section class="page-section" id="section-transactions">
+            <div class="page-title">Transactions</div>
+            <div class="page-subtitle">Manage your income and expenses.</div>
+
+            <div class="section-header">
+              <div class="toolbar">
+                <div class="search-box">
+                  <i class="fas fa-search"></i>
+                  <input
+                    type="text"
+                    class="search-input"
+                    id="search-input"
+                    placeholder="Search..."
+                    oninput="searchTransactions()"
+                  />
+                </div>
+                <select
+                  class="select-filter"
+                  id="filter-type"
+                  onchange="filterTransactions()"
+                >
+                  <option value="all">All Types</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+                <select
+                  class="select-filter"
+                  id="filter-category"
+                  onchange="filterTransactions()"
+                >
+                  <option value="all">All Categories</option>
+                </select>
+                <select
+                  class="select-filter"
+                  id="sort-select"
+                  onchange="sortTransactions()"
+                >
+                  <option value="date-desc">Newest First</option>
+                  <option value="date-asc">Oldest First</option>
+                  <option value="amount-desc">Amount ↓</option>
+                  <option value="amount-asc">Amount ↑</option>
+                </select>
+              </div>
+              <button class="btn-action btn-add" onclick="openModal()">
+                <i class="fas fa-plus"></i> Add Transaction
+              </button>
+            </div>
+
+            <div class="table-card">
+              <div class="table-wrap">
+                <table id="txn-table">
+                  <thead>
+                    <tr>
+                      <th onclick="sortBy('date')">
+                        Date <i class="fas fa-sort"></i>
+                      </th>
+                      <th onclick="sortBy('description')">
+                        Description <i class="fas fa-sort"></i>
+                      </th>
+                      <th>Category</th>
+                      <th>Type</th>
+                      <th onclick="sortBy('amount')">
+                        Amount <i class="fas fa-sort"></i>
+                      </th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="txn-tbody"></tbody>
+                </table>
+              </div>
+              <div id="txn-empty" class="empty-state hidden">
+                <i class="fas fa-receipt"></i>
+                <p>No transactions found. Add your first one!</p>
+              </div>
+              <div class="pagination" id="pagination">
+                <div class="page-info" id="page-info"></div>
+                <div class="page-btns" id="page-btns"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SETTINGS ==================== -->
+          <section class="page-section" id="section-settings">
+            <div class="page-title">Settings</div>
+            <div class="page-subtitle">
+              Customize your FinTrack Pro experience.
+            </div>
+
+            <div class="settings-grid">
+              <!-- Profile -->
+              <div class="settings-card">
+                <div class="settings-card-title">
+                  <i class="fas fa-user-circle"></i> Profile
+                </div>
+                <div class="form-group">
+                  <label
+                    style="
+                      font-size: 0.78rem;
+                      font-weight: 600;
+                      color: var(--text2);
+                      text-transform: uppercase;
+                      letter-spacing: 0.5px;
+                    "
+                    >Display Name</label
+                  >
+                  <input
+                    type="text"
+                    id="settings-name"
+                    class="modal-input"
+                    style="margin-top: 6px"
+                    placeholder="Your name"
+                  />
+                </div>
+                <div class="form-group" style="margin-top: 12px">
+                  <label
+                    style="
+                      font-size: 0.78rem;
+                      font-weight: 600;
+                      color: var(--text2);
+                      text-transform: uppercase;
+                      letter-spacing: 0.5px;
+                    "
+                    >Email</label
+                  >
+                  <input
+                    type="email"
+                    id="settings-email"
+                    class="modal-input"
+                    style="margin-top: 6px"
+                    placeholder="Email"
+                    disabled
+                  />
+                </div>
+                <button
+                  class="btn-action btn-add"
+                  style="margin-top: 14px; width: 100%; justify-content: center"
+                  onclick="saveSettings()"
+                >
+                  <i class="fas fa-save"></i> Save Profile
+                </button>
+              </div>
+
+              <!-- Preferences -->
+              <div class="settings-card">
+                <div class="settings-card-title">
+                  <i class="fas fa-sliders"></i> Preferences
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Currency</div>
+                    <div class="setting-sublabel">Choose display currency</div>
+                  </div>
+                  <select
+                    class="select-filter"
+                    id="settings-currency"
+                    onchange="saveCurrency()"
+                  >
+                    <option value="$">$ USD</option>
+                    <option value="€">€ EUR</option>
+                    <option value="£">£ GBP</option>
+                    <option value="₹">₹ INR</option>
+                    <option value="¥">¥ JPY</option>
+                    <option value="C$">C$ CAD</option>
+                    <option value="A$">A$ AUD</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <div class="setting-label">Dark Mode</div>
+                    <div class="setting-sublabel">Toggle dark/light theme</div>
+                  </div>
+                  <label class="toggle-switch">
+                    <input
+                      type="checkbox"
+                      id="settings-darkmode"
+                      onchange="toggleThemeFromSettings()"
+                    />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Data Management -->
+              <div class="settings-card">
+                <div class="settings-card-title">
+                  <i class="fas fa-database"></i> Data Management
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px">
+                  <button
+                    class="btn-action btn-success"
+                    onclick="exportCSV()"
+                    style="justify-content: center"
+                  >
+                    <i class="fas fa-file-csv"></i> Export CSV
+                  </button>
+                  <button
+                    class="btn-action btn-secondary"
+                    onclick="exportJSON()"
+                    style="justify-content: center"
+                  >
+                    <i class="fas fa-file-code"></i> Export JSON
+                  </button>
+                  <label
+                    class="btn-action btn-secondary"
+                    style="justify-content: center; cursor: pointer"
+                  >
+                    <i class="fas fa-file-import"></i> Import JSON
+                    <input
+                      type="file"
+                      id="import-file"
+                      accept=".json"
+                      style="display: none"
+                      onchange="importJSON(event)"
+                    />
+                  </label>
+                  <hr class="divider" />
+                  <button
+                    class="btn-action btn-danger"
+                    onclick="resetData()"
+                    style="justify-content: center"
+                  >
+                    <i class="fas fa-trash-alt"></i> Reset All Data
+                  </button>
+                </div>
+              </div>
+
+              <!-- About -->
+              <div class="settings-card">
+                <div class="settings-card-title">
+                  <i class="fas fa-info-circle"></i> About
+                </div>
+                <div
+                  style="
+                    font-size: 0.875rem;
+                    color: var(--text2);
+                    line-height: 1.7;
+                  "
+                >
+                  <p>
+                    <strong style="color: var(--text)">FinTrack Pro</strong>
+                    v1.0.0
+                  </p>
+                  <p style="margin-top: 8px">
+                    A professional personal finance tracker built with pure
+                    HTML, CSS, and JavaScript.
+                  </p>
+                  <hr class="divider" />
+                  <p>✅ No backend required</p>
+                  <p>✅ All data stored locally</p>
+                  <p>✅ Export / Import support</p>
+                  <p>✅ Dark &amp; Light modes</p>
+                  <p>✅ Multi-currency support</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+      <!-- /main-content -->
+    </div>
+    <!-- /app-wrapper -->
+
+    <!-- ============================================================
+     ADD / EDIT TRANSACTION MODAL
+============================================================ -->
+    <div class="modal-overlay hidden" id="txn-modal">
+      <div class="modal">
+        <div class="modal-title">
+          <i class="fas fa-plus-circle"></i>
+          <span id="modal-title-text">Add Transaction</span>
+        </div>
+        <span class="modal-close" onclick="closeModal()"
+          ><i class="fas fa-times"></i
+        ></span>
+
+        <div class="modal-form">
+          <div class="form-group">
+            <label
+              style="
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: var(--text2);
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+              "
+              >Type</label
+            >
+            <div class="type-toggle" style="margin-top: 6px">
+              <div
+                class="type-btn income selected"
+                id="type-income"
+                onclick="selectType('income')"
+              >
+                <i class="fas fa-arrow-up"></i> Income
+              </div>
+              <div
+                class="type-btn expense"
+                id="type-expense"
+                onclick="selectType('expense')"
+              >
+                <i class="fas fa-arrow-down"></i> Expense
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label
+              style="
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: var(--text2);
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                display: block;
+                margin-bottom: 6px;
+              "
+              >Description</label
+            >
+            <input
+              type="text"
+              id="modal-desc"
+              class="modal-input"
+              placeholder="e.g. Salary, Groceries..."
+            />
+            <div class="field-error" id="modal-desc-err">
+              Description is required.
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label
+                style="
+                  font-size: 0.78rem;
+                  font-weight: 600;
+                  color: var(--text2);
+                  text-transform: uppercase;
+                  letter-spacing: 0.5px;
+                  display: block;
+                  margin-bottom: 6px;
+                "
+                >Category</label
+              >
+              <select id="modal-category" class="modal-input">
+                <optgroup label="Income">
+                  <option value="Salary">Salary</option>
+                  <option value="Freelance">Freelance</option>
+                  <option value="Investment">Investment</option>
+                  <option value="Gift">Gift</option>
+                  <option value="Other Income">Other Income</option>
+                </optgroup>
+                <optgroup label="Expense">
+                  <option value="Food">Food</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Housing">Housing</option>
+                  <option value="Healthcare">Healthcare</option>
+                  <option value="Education">Education</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Utilities">Utilities</option>
+                  <option value="Insurance">Insurance</option>
+                  <option value="Other Expense">Other Expense</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-group">
+              <label
+                style="
+                  font-size: 0.78rem;
+                  font-weight: 600;
+                  color: var(--text2);
+                  text-transform: uppercase;
+                  letter-spacing: 0.5px;
+                  display: block;
+                  margin-bottom: 6px;
+                "
+                >Amount</label
+              >
+              <input
+                type="number"
+                id="modal-amount"
+                class="modal-input"
+                placeholder="0.00"
+                min="0"
+                step="0.01"
+              />
+              <div class="field-error" id="modal-amount-err">
+                Enter a valid amount.
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label
+              style="
+                font-size: 0.78rem;
+                font-weight: 600;
+                color: var(--text2);
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                display: block;
+                margin-bottom: 6px;
+              "
+              >Date</label
+            >
+            <input type="date" id="modal-date" class="modal-input" />
+            <div class="field-error" id="modal-date-err">Date is required.</div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn-action btn-secondary" onclick="closeModal()">
+              Cancel
+            </button>
+            <button
+              class="btn-action btn-add"
+              id="modal-save-btn"
+              onclick="saveTransaction()"
+            >
+              <i class="fas fa-check"></i> Save Transaction
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toast-container"></div>
+
+    <!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+
+    <!-- ============================================================
+     JAVASCRIPT (External)
+============================================================ -->
+    <script src="app.js"></script>
+  </body>
+</html>
